@@ -1,0 +1,2918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Tools - 免费在线PDF转换、合并、压缩工具</title>
+    <meta name="description" content="快速实现PDF转图片、合并、拆分、压缩。支持WebP输出、批量操作。完全免费，无限制使用。">
+    <meta name="keywords" content="PDF转换, PDF合并, PDF压缩, PDF转图片, 批量重命名, 在线PDF工具">
+    <link rel="canonical" href="https://pdf-tools-ten.vercel.app/">
+    <meta property="og:title" content="PDF Tools - 免费在线PDF转换、合并、压缩工具">
+    <meta property="og:description" content="快速实现PDF转图片、合并、拆分、压缩。支持WebP输出、批量操作。完全免费，无限制使用。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pdf-tools-ten.vercel.app/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PDF Tools - 免费在线PDF转换、合并、压缩工具">
+    <meta name="twitter:description" content="快速实现PDF转图片、合并、拆分、压缩。支持WebP输出、批量操作。完全免费，无限制使用。">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "PDF Tools",
+        "description": "免费在线PDF转图片、合并、拆分、压缩工具。支持WebP输出、批量操作。",
+        "url": "https://pdf-tools-ten.vercel.app/",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Any",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "featureList": [
+            "PDF转图片",
+            "PDF合并",
+            "PDF拆分",
+            "PDF压缩",
+            "支持WebP输出",
+            "批量操作"
+        ]
+    }
+    </script>
+    <link rel="manifest" href="./manifest.json">
+    <script src="./pdf.min.js"></script>
+    <script src="./jspdf.min.js"></script>
+    <script src="./jszip.min.js"></script>
+    <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f5f5;
+    color: #333;
+    min-height: 100vh;
+}
+
+header {
+    background: #4F46E5;
+    color: white;
+    padding: 0.75rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+header h1 {
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.title-area {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.slogan {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.lang-switch {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.lang-switch button {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 0.35rem 0.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.75rem;
+}
+
+.lang-select {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.75rem;
+}
+
+.lang-select option {
+    background: #4F46E5;
+    color: white;
+}
+
+.tab-nav {
+    display: flex;
+    background: white;
+    border-bottom: 1px solid #e0e0e0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 0.75rem 0.5rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    min-width: fit-content;
+}
+
+.tab-btn.active {
+    border-bottom-color: #4F46E5;
+    color: #4F46E5;
+}
+
+.tab-content {
+    display: none;
+    padding: 1rem;
+}
+
+.tab-content.active { display: block; }
+
+@media (max-width: 600px) {
+    .tab-btn {
+        padding: 0.6rem 0.4rem;
+        font-size: 0.75rem;
+    }
+    .tab-content {
+        padding: 0.75rem;
+    }
+    .drop-zone {
+        padding: 1.5rem 1rem;
+    }
+    .controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .controls > * {
+        width: 100%;
+    }
+    .btn-primary {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+}
+
+.drop-zone {
+    border: 2px dashed #ccc;
+    border-radius: 12px;
+    padding: 3rem;
+    text-align: center;
+    background: white;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.drop-zone:hover, .drop-zone.dragover {
+    border-color: #4F46E5;
+}
+
+.drop-zone-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+.dropzone-hint { font-size: 0.875rem; color: #666; margin-bottom: 0.5rem; }
+.drop-zone p { margin: 0.25rem 0; }
+
+.file-list {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.file-item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.file-item-remove {
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    font-size: 1.25rem;
+    margin-left: 0.5rem;
+}
+
+.file-item-remove:hover { color: #dc2626; }
+.file-item-remove:focus { color: #dc2626; }
+
+.file-list-header {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+}
+
+.btn-clear {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+.btn-clear:hover { background: #dc2626; }
+
+.controls {
+    margin-top: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+select, input[type="range"] {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+select { min-width: 120px; }
+
+.btn-primary {
+    background: #4F46E5;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.btn-primary:hover { background: #4338ca; }
+.btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+
+.output-format { display: flex; align-items: center; gap: 0.5rem; }
+.quality-slider { display: flex; align-items: center; gap: 0.5rem; width: 200px; }
+
+/* Progress bar styles */
+.progress-container {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.progress-bar {
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #4F46E5;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.progress-text {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: #666;
+    text-align: center;
+}
+
+/* Download dialog styles */
+.download-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.download-dialog-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    text-align: center;
+    min-width: 300px;
+}
+
+.download-dialog-content h3 {
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.download-dialog-content button {
+    display: block;
+    width: 100%;
+    margin: 0.5rem 0;
+    padding: 0.75rem;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background: #e0e0e0;
+    color: #333;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: #d0d0d0;
+}
+
+/* Focus styles for accessibility */
+.tab-btn:focus, .btn-primary:focus, button:focus, select:focus, input:focus {
+    outline: 2px solid #4F46E5;
+    outline-offset: 2px;
+}
+
+/* Compression level styles */
+.compression-level { margin-bottom: 1rem; }
+.radio-group { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+.radio-group label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.compression-info { background: white; padding: 1rem; border-radius: 8px; margin: 1rem 0; }
+.compression-info p { margin: 0.25rem 0; }
+.compression-estimate {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+}
+.compression-estimate strong {
+    font-size: 1.25rem;
+}
+/* Rename panel styles */
+.rename-panel { background: white; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+.rename-preview { max-height: 200px; overflow-y: auto; }
+.rename-preview::-webkit-scrollbar { width: 6px; }
+.rename-preview::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+.rename-buttons { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.rename-buttons { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+
+/* Page editor modal styles */
+.page-editor-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 2000;
+    display: none;
+    overflow: auto;
+    padding: 2rem;
+}
+
+.page-editor-modal.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+
+/* High quality badge */
+.quality-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.quality-toggle label {
+    font-weight: 500;
+}
+
+.quality-switch {
+    position: relative;
+    width: 48px;
+    height: 26px;
+}
+
+.quality-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.quality-slider-bg {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.3s;
+    border-radius: 26px;
+}
+
+.quality-slider-bg::before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+}
+
+.quality-switch input:checked + .quality-slider-bg {
+    background-color: #4F46E5;
+}
+
+.quality-switch input:checked + .quality-slider-bg::before {
+    transform: translateX(22px);
+}
+
+.quality-badge {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: white;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.quality-standard {
+    color: #10b981;
+    font-size: 0.875rem;
+}
+
+.quality-high {
+    color: #dc2626;
+    font-size: 0.875rem;
+}
+
+.page-editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    margin-bottom: 1rem;
+    color: white;
+}
+
+.page-editor-header h2 {
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.page-editor-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+    padding: 0.5rem;
+}
+
+.page-editor-close:hover {
+    color: #ccc;
+}
+
+.page-editor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+    width: 100%;
+    max-width: 1200px;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+    padding: 1rem;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+}
+
+.page-thumb {
+    background: white;
+    border-radius: 8px;
+    padding: 0.5rem;
+    cursor: grab;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+}
+
+.page-thumb:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.page-thumb.dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+}
+
+.page-thumb.drag-over {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 3px #4F46E5;
+}
+
+.page-thumb canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 4px;
+}
+
+.page-thumb-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: #333;
+}
+
+.page-thumb-number {
+    font-weight: 600;
+}
+
+.page-thumb-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.page-thumb-actions button {
+    background: #f3f4f6;
+    border: none;
+    padding: 0.4rem 0.6rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s;
+}
+
+.page-thumb-actions button:hover {
+    background: #e5e7eb;
+}
+
+.page-thumb-actions .rotate-left:hover {
+    background: #dbeafe;
+}
+
+.page-thumb-actions .rotate-right:hover {
+    background: #dbeafe;
+}
+
+.page-thumb-actions .delete-page:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.page-thumb.deleted {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.page-thumb.deleted::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    height: 3px;
+    background: #dc2626;
+    border-radius: 2px;
+}
+
+.page-editor-footer {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    width: 100%;
+    max-width: 1200px;
+}
+
+.page-editor-footer .btn-primary {
+    background: #10b981;
+}
+
+.page-editor-footer .btn-primary:hover {
+    background: #059669;
+}
+
+.page-editor-empty {
+    color: white;
+    text-align: center;
+    padding: 3rem;
+}
+
+.remaining-hint {
+    font-size: 0.8rem;
+    color: #10b981;
+    font-weight: 500;
+}
+
+@media (max-width: 600px) {
+    .page-editor-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 0.75rem;
+    }
+    .page-thumb-actions button {
+        padding: 0.3rem 0.5rem;
+        font-size: 0.875rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="lang-switch">
+                <select id="lang-select" class="lang-select">
+                <option value="zh-CN">简体</option>
+                <option value="zh-TW">繁體</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+            </select>
+            <div class="title-area">
+                <h1 data-i18n="title">PDF Tools</h1>
+                <span class="slogan" data-i18n="slogan">Free, secure, no upload</span>
+            </div>
+        </header>
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="toImage" data-i18n="tabToImage">PDF转图片</button>
+            <button class="tab-btn" data-tab="merge" data-i18n="tabMerge">PDF合并</button>
+            <button class="tab-btn" data-tab="split" data-i18n="tabSplit">PDF拆分</button>
+            <button class="tab-btn" data-tab="compress" data-i18n="tabCompress">PDF压缩</button>
+        </nav>
+        <main>
+            <div id="tab-toImage" class="tab-content active">
+                <div id="dropzone-toImage" class="drop-zone">
+                    <div class="drop-zone-icon">📄</div>
+                    <p class="dropzone-hint" data-i18n="dropzoneHint">Click or drag PDF file to upload</p>
+                    <p data-i18n="dropzoneText">Drag and drop PDF files here or click to upload</p>
+                    <input type="file" id="fileInput-toImage" accept=".pdf" multiple style="display: none;">
+                </div>
+                <div id="fileList-toImage" class="file-list"></div>
+                <div id="progress-container-toImage" class="progress-container" style="display: none;">
+                    <div class="progress-bar"><div id="progress-bar-toImage" class="progress-fill"></div></div>
+                    <span id="progress-text-toImage" class="progress-text"></span>
+                </div>
+                <div class="controls">
+                    <div class="output-format">
+                        <label data-i18n="outputFormat">Output Format</label>
+                        <select id="outputFormat">
+                            <option value="webp">WebP</option>
+                            <option value="jpeg">JPEG</option>
+                            <option value="png">PNG</option>
+                        </select>
+                    </div>
+                    <div class="quality-slider">
+                        <label data-i18n="quality">Quality</label>
+                        <input type="range" id="qualitySlider" min="10" max="100" value="80">
+                        <span id="qualityValue">80</span>
+                    </div>
+                    <div class="quality-toggle">
+                        <label data-i18n="resolution">Resolution</label>
+                        <label class="quality-switch">
+                            <input type="checkbox" id="highQualityToggle">
+                            <span class="quality-slider-bg"></span>
+                        </label>
+                        <span id="qualityModeLabel" class="quality-standard" data-i18n="qualityStandard">Standard</span>
+                    </div>
+                    <button id="btn-convert" class="btn-primary" data-i18n="downloadAll">Download All</button>
+                </div>
+            </div>
+            <div id="tab-merge" class="tab-content">
+                <div id="dropzone-merge" class="drop-zone">
+                    <div class="drop-zone-icon">📑</div>
+                    <p class="dropzone-hint" data-i18n="dropzoneMergeHint">Click or drag PDF files to upload</p>
+                    <p data-i18n="dropzoneMergeText">Drag and drop PDF files here or click to upload</p>
+                    <input type="file" id="fileInput-merge" accept=".pdf" multiple style="display: none;">
+                </div>
+                <div id="fileList-merge" class="file-list"></div>
+                <div id="progress-container-merge" class="progress-container" style="display: none;">
+                    <div class="progress-bar"><div id="progress-bar-merge" class="progress-fill"></div></div>
+                    <span id="progress-text-merge" class="progress-text"></span>
+                </div>
+                <div class="controls">
+                    <button id="btn-merge" class="btn-primary" data-i18n="downloadPDF">下载PDF</button>
+                    <button id="btn-rename" class="btn-primary" style="background: #6b7280;" data-i18n="renameDownload">重命名下载</button>
+                </div>
+                <div id="rename-panel" class="rename-panel" style="display: none;">
+                    <div class="rename-template">
+                        <label data-i18n="renameTemplate">File Name Template</label>
+                        <input type="text" id="rename-template-input" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 6px; margin-top: 0.5rem;">
+                        <p style="font-size: 0.75rem; color: #666; margin-top: 0.25rem;" data-i18n="renameTemplateHelp">Variables: {filename} {date} {page} {n}</p>
+                    </div>
+                    <div id="rename-preview" class="rename-preview"></div>
+                    <div class="rename-buttons">
+                        <button id="btn-rename-confirm" class="btn-primary" style="background: #10b981;" data-i18n="confirm">Confirm</button>
+                        <button id="btn-rename-cancel" class="btn-secondary" data-i18n="cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="tab-split" class="tab-content">
+                <div id="dropzone-split" class="drop-zone">
+                    <div class="drop-zone-icon">✂️</div>
+                    <p class="dropzone-hint" data-i18n="dropzoneSplitHint">Click or drag PDF file to upload</p>
+                    <p data-i18n="dropzoneSplitText">Drag and drop PDF file here or click to upload</p>
+                    <input type="file" id="fileInput-split" accept=".pdf" multiple style="display: none;">
+                </div>
+                <div id="fileList-split" class="file-list"></div>
+                <div id="progress-container-split" class="progress-container" style="display: none;">
+                    <div class="progress-bar"><div id="progress-bar-split" class="progress-fill"></div></div>
+                    <span id="progress-text-split" class="progress-text"></span>
+                </div>
+                <div class="controls">
+                    <button id="btn-split" class="btn-primary" data-i18n="split">Split</button>
+                    <button id="btn-page-edit" class="btn-primary" style="background: #7c3aed; display: none;" data-i18n="pageEdit">Page Edit</button>
+                </div>
+            </div>
+            <div id="tab-compress" class="tab-content">
+                <div id="dropzone-compress" class="drop-zone">
+                    <div class="drop-zone-icon">📄</div>
+                    <p class="dropzone-hint" data-i18n="dropzoneCompressHint">Click or drag PDF file to upload</p>
+                    <p data-i18n="dropzoneCompressText">Drag and drop PDF file here or click to upload</p>
+                    <input type="file" id="fileInput-compress" accept=".pdf" multiple style="display: none;">
+                </div>
+                <div id="fileList-compress" class="file-list"></div>
+                <div id="progress-container-compress" class="progress-container" style="display: none;">
+                    <div class="progress-bar"><div id="progress-bar-compress" class="progress-fill"></div></div>
+                    <span id="progress-text-compress" class="progress-text"></span>
+                </div>
+                <div class="controls compression-controls">
+                    <div class="compression-level">
+                        <label data-i18n="compressionLevel">Compression Level</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="compressionLevel" value="low" data-i18n="compressionLow"> 低质量（压缩率最高）</label>
+                            <label><input type="radio" name="compressionLevel" value="medium" checked data-i18n="compressionMedium"> 中等质量（推荐）</label>
+                            <label><input type="radio" name="compressionLevel" value="high" data-i18n="compressionHigh"> 高质量（体积接近原文件）</label>
+                        </div>
+                    </div>
+                    <div id="compression-estimate" class="compression-estimate" style="display: none;">
+                        <span data-i18n="compressionEstimate">Estimated reduction</span>: <strong id="estimate-percent">50-70%</strong>
+                    </div>
+                    <div id="compression-info" class="compression-info" style="display: none;">
+                        <p><span data-i18n="originalSize">Original Size</span>: <span id="original-size">-</span></p>
+                        <p><span data-i18n="compressedSize">Compressed Size</span>: <span id="compressed-size">-</span> (<span id="compression-ratio">-</span>)</p>
+                    </div>
+                    <button id="btn-compress" class="btn-primary" data-i18n="compressPDF">Compress PDF</button>
+                </div>
+            </div>
+        </main>
+        <!-- Page Editor Modal (outside tab content so it's always visible) -->
+        <div id="page-editor-modal" class="page-editor-modal">
+            <div class="page-editor-header">
+                <h2 data-i18n="pageEditorTitle">Page Editor</h2>
+                <button id="btn-close-editor" class="page-editor-close">&times;</button>
+            </div>
+            <div id="page-editor-grid" class="page-editor-grid">
+                <div id="page-editor-empty" class="page-editor-empty">
+                    <p data-i18n="pageEditorLoading">Loading pages...</p>
+                </div>
+            </div>
+            <div class="page-editor-footer">
+                <button id="btn-save-edited-pdf" class="btn-primary" data-i18n="saveEditedPDF">Save</button>
+                <button id="btn-cancel-editor" class="btn-secondary" data-i18n="cancel">Cancel</button>
+            </div>
+        </div>
+
+        
+        <!-- Ad Placeholder -->
+            </div>
+</body>
+<script>
+const I18N = {
+    'zh-CN': {
+        title: 'PDF工具',
+        slogan: '🔒 本地处理，隐私无忧',
+        tabToImage: 'PDF转图片',
+        tabMerge: 'PDF合并',
+        tabSplit: 'PDF拆分',
+        tabCompress: 'PDF压缩',
+        dropzoneText: '拖拽PDF文件到此处或点击上传（最大100MB）',
+        dropzoneHint: '支持 PDF 文件',
+        dropzoneMergeText: '拖拽PDF文件到此处或点击上传（用于合并，最大100MB）',
+        dropzoneMergeHint: '合并多个PDF文件',
+        dropzoneSplitText: '拖拽PDF文件到此处或点击上传（用于拆分，最大100MB）',
+        dropzoneSplitHint: '将PDF拆分为单独页面',
+        outputFormat: '输出格式',
+        quality: '质量',
+        downloadAll: '下载全部',
+        processing: '处理中...',
+        noFiles: '请先添加PDF文件',
+        processingFile: '正在处理: ',
+        processingPage: '第几页',
+        downloadOption: '下载方式',
+        downloadZip: '打包下载(ZIP)',
+        downloadSeparate: '逐张下载',
+        mergeDownloadReady: '合并完成，点击下载',
+        splitDownloadReady: '拆分完成，点击下载',
+        mergeTitle: '合并PDF',
+        splitTitle: '拆分PDF',
+        addFiles: '添加文件',
+        clearAll: '清空全部',
+        merge: '合并',
+        split: '拆分',
+        pageRange: '页码范围',
+        download: '下载',
+        mergeNeedTwo: '请至少添加2个PDF文件',
+        splitNeedOne: '请只添加1个PDF文件',
+        fileTooLarge: '文件过大，最大支持100MB',
+        tabCompress: 'PDF压缩',
+        dropzoneCompressHint: '压缩PDF文件以减小体积（支持多选）',
+        dropzoneCompressText: '拖拽PDF文件到此处或点击上传（最大100MB）',
+        compressionLevel: '压缩级别',
+        compressionLow: '低质量（压缩率最高）',
+        compressionMedium: '中等质量（推荐）',
+        compressionHigh: '高质量（体积接近原文件）',
+        originalSize: '原文件大小',
+        compressedSize: '压缩后',
+        compressionRatio: '减少',
+        compressPDF: '压缩PDF',
+        compressNeedOne: '请先添加1个PDF文件',
+        compressDownloadReady: '压缩完成，点击下载',
+        compressing: '压缩中...',
+        downloadPDF: '下载PDF',
+        renameDownload: '重命名下载',
+        renameTemplate: '输出文件名',
+        renameTemplateHelp: '不含扩展名，例如 mydocument',
+        renamePreview: '预览',
+        renameNoFiles: '请先添加PDF文件',
+        outputFile: '输出文件',
+        filesMerged: '个文件已合并',
+        pageEdit: '页面编辑',
+        pageEditorTitle: '页面编辑',
+        pageEditorLoading: '正在加载页面...',
+        pageEditorEmpty: '没有页面',
+        saveEditedPDF: '保存',
+        confirm: '确认',
+        cancel: '取消',
+        rotateLeft: '左旋',
+        rotateRight: '右旋',
+        deletePage: '删除',
+        pageCount: '页',
+        noPDFToEdit: '请先添加1个PDF文件用于页面编辑',
+        editPDFReady: '编辑完成，点击下载',
+        resolution: '分辨率',
+        qualityStandard: '标准',
+        qualityHigh: '高画质',
+        compressionEstimate: '预计可减少',
+            },
+    'zh-TW': {
+        title: 'PDF工具',
+        slogan: '🔒 本地處理，隱私無憂',
+        tabToImage: 'PDF轉圖片',
+        tabMerge: 'PDF合併',
+        tabSplit: 'PDF拆分',
+        tabCompress: 'PDF壓縮',
+        dropzoneText: '拖曳PDF檔案到此處或點擊上傳（最大100MB）',
+        dropzoneHint: '支援 PDF 檔案',
+        dropzoneMergeText: '拖曳PDF檔案到此處或點擊上傳（用於合併，最大100MB）',
+        dropzoneMergeHint: '合併多個PDF檔案',
+        dropzoneSplitText: '拖曳PDF檔案到此處或點擊上傳（用於拆分，最大100MB）',
+        dropzoneSplitHint: '將PDF拆分為單獨頁面',
+        outputFormat: '輸出格式',
+        quality: '品質',
+        downloadAll: '下載全部',
+        processing: '處理中...',
+        noFiles: '請先添加PDF檔案',
+        processingFile: '正在處理: ',
+        processingPage: '第幾頁',
+        downloadOption: '下載方式',
+        downloadZip: '打包下載(ZIP)',
+        downloadSeparate: '逐張下載',
+        mergeDownloadReady: '合併完成，點擊下載',
+        splitDownloadReady: '拆分完成，點擊下載',
+        mergeTitle: '合併PDF',
+        splitTitle: '拆分PDF',
+        addFiles: '添加檔案',
+        clearAll: '清空全部',
+        merge: '合併',
+        split: '拆分',
+        pageRange: '頁碼範圍',
+        download: '下載',
+        mergeNeedTwo: '請至少添加2個PDF檔案',
+        splitNeedOne: '請只添加1個PDF檔案',
+        fileTooLarge: '檔案過大，最大支援100MB',
+        tabCompress: 'PDF壓縮',
+        dropzoneCompressHint: '壓縮PDF檔案以減小體積（支援多選）',
+        dropzoneCompressText: '拖曳PDF檔案到此處或點擊上傳（最大100MB）',
+        compressionLevel: '壓縮級別',
+        compressionLow: '低品質（壓縮率最高）',
+        compressionMedium: '中等品質（推薦）',
+        compressionHigh: '高品質（體積接近原檔案）',
+        originalSize: '原始大小',
+        compressedSize: '壓縮後',
+        compressionRatio: '減少',
+        compressPDF: '壓縮PDF',
+        compressNeedOne: '請先添加1個PDF檔案',
+        compressDownloadReady: '壓縮完成，點擊下載',
+        compressing: '壓縮中...',
+        downloadPDF: '下載PDF',
+        renameDownload: '重新命名下載',
+        renameTemplate: '檔案名稱',
+        renameTemplateHelp: '不含副檔名，例如: mydocument',
+        renamePreview: '預覽',
+        renameNoFiles: '請先添加PDF檔案',
+        outputFile: '輸出文件',
+        filesMerged: '個檔案已合併',
+        pageEdit: '頁面編輯',
+        pageEditorTitle: '頁面編輯',
+        pageEditorLoading: '正在載入頁面...',
+        pageEditorEmpty: '沒有頁面',
+        saveEditedPDF: '儲存',
+        confirm: '確認',
+        cancel: '取消',
+        rotateLeft: '左旋',
+        rotateRight: '右旋',
+        deletePage: '刪除',
+        pageCount: '頁',
+        noPDFToEdit: '請先添加1個PDF檔案用於頁面編輯',
+        editPDFReady: '編輯完成，點擊下載',
+        resolution: '解析度',
+        qualityStandard: '標準',
+        qualityHigh: '高品質',
+        compressionEstimate: '預計可減少',
+            },
+    'en': {
+        title: 'PDF Tools',
+        slogan: '🔒 100% Private, never uploaded',
+        tabToImage: 'PDF to Image',
+        tabMerge: 'Merge PDF',
+        tabSplit: 'Split PDF',
+        tabCompress: 'PDF Compress',
+        dropzoneText: 'Drag and drop PDF files here or click to upload (max 100MB)',
+        dropzoneHint: 'Supports PDF files',
+        dropzoneMergeText: 'Drag and drop PDF files here or click to upload (for merge, max 100MB)',
+        dropzoneMergeHint: 'Merge multiple PDFs into one',
+        dropzoneSplitText: 'Drag and drop PDF file here or click to upload (for split, max 100MB)',
+        dropzoneSplitHint: 'Split PDF into individual pages',
+        outputFormat: 'Output Format',
+        quality: 'Quality',
+        downloadAll: 'Download All',
+        processing: 'Processing...',
+        noFiles: 'Please add PDF files first',
+        processingFile: 'Processing: ',
+        processingPage: 'Page',
+        downloadOption: 'Download',
+        downloadZip: 'Download as ZIP',
+        downloadSeparate: 'Download Separate',
+        mergeDownloadReady: 'Merge complete, click to download',
+        splitDownloadReady: 'Split complete, click to download',
+        mergeTitle: 'Merge PDF',
+        splitTitle: 'Split PDF',
+        addFiles: 'Add Files',
+        clearAll: 'Clear All',
+        merge: 'Merge',
+        split: 'Split',
+        pageRange: 'Page Range',
+        download: 'Download',
+        mergeNeedTwo: 'Please add at least 2 PDF files to merge',
+        splitNeedOne: 'Please add exactly 1 PDF file to split',
+        fileTooLarge: 'File is too large. Maximum size is 100MB.',
+        tabCompress: 'PDF Compress',
+        dropzoneCompressHint: 'Compress PDF to reduce file size (multi-select supported)',
+        dropzoneCompressText: 'Drag and drop PDF file here or click to upload (max 100MB)',
+        compressionLevel: 'Compression Level',
+        compressionLow: 'Low quality (max compression)',
+        compressionMedium: 'Medium quality (recommended)',
+        compressionHigh: 'High quality (close to original)',
+        originalSize: 'Original Size',
+        compressedSize: 'Compressed Size',
+        compressionRatio: 'Reduction',
+        compressPDF: 'Compress PDF',
+        compressNeedOne: 'Please add exactly 1 PDF file to compress',
+        compressDownloadReady: 'Compression complete, click to download',
+        compressing: 'Compressing...',
+        downloadPDF: 'Download PDF',
+        renameDownload: 'Rename Download',
+        renameTemplate: 'Output File Name',
+        renameTemplateHelp: 'Without extension, e.g. mydocument',
+        renamePreview: 'Preview',
+        renameNoFiles: 'Please add PDF files first',
+        outputFile: 'Output file',
+        filesMerged: 'files merged',
+        pageEdit: 'Page Edit',
+        pageEditorTitle: 'Page Editor',
+        pageEditorLoading: 'Loading pages...',
+        pageEditorEmpty: 'No pages',
+        saveEditedPDF: 'Save',
+        confirm: 'Confirm',
+        cancel: 'Cancel',
+        rotateLeft: 'Rotate Left',
+        rotateRight: 'Rotate Right',
+        deletePage: 'Delete',
+        pageCount: 'pages',
+        noPDFToEdit: 'Please add 1 PDF file for page editing',
+        editPDFReady: 'Edit complete, click to download',
+        resolution: 'Resolution',
+        qualityStandard: 'Standard',
+        qualityHigh: 'High Quality',
+        compressionEstimate: 'Estimated reduction',
+            },
+    'ja': {
+        title: 'PDFツール',
+        slogan: '🔒 ローカル処理、プライバシー保護',
+        tabToImage: 'PDF to 画像',
+        tabMerge: 'PDF結合',
+        tabSplit: 'PDF分割',
+        tabCompress: 'PDF圧縮',
+        dropzoneText: 'PDFファイルをドラッグ＆ドロップまたはクリックしてアップロード（最大100MB）',
+        dropzoneHint: 'PDFファイル対応',
+        dropzoneMergeText: 'PDFファイルをドラッグ＆ドロップまたはクリックしてアップロード（結合用、最大100MB）',
+        dropzoneMergeHint: '複数のPDFを1つに結合',
+        dropzoneSplitText: 'PDFファイルをドラッグ＆ドロップまたはクリックしてアップロード（分割用、最大100MB）',
+        dropzoneSplitHint: 'PDFを個別のページに分割',
+        outputFormat: '出力形式',
+        quality: '品質',
+        downloadAll: 'すべてダウンロード',
+        processing: '処理中...',
+        noFiles: 'PDFファイルを追加してください',
+        processingFile: '処理中: ',
+        processingPage: 'ページ',
+        downloadOption: 'ダウンロード',
+        downloadZip: 'ZIPでダウンロード',
+        downloadSeparate: '個別ダウンロード',
+        mergeDownloadReady: 'マージ完了、クリックしてダウンロード',
+        splitDownloadReady: '分割完了、クリックしてダウンロード',
+        mergeTitle: 'PDF結合',
+        splitTitle: 'PDF分割',
+        addFiles: 'ファイル追加',
+        clearAll: 'すべてクリア',
+        merge: '結合',
+        split: '分割',
+        pageRange: 'ページ範囲',
+        download: 'ダウンロード',
+        mergeNeedTwo: 'PDFファイルを2つ以上追加してください',
+        splitNeedOne: 'PDFファイルを1つだけ追加してください',
+        fileTooLarge: 'ファイルが大きすぎます。最大サイズは100MBです。',
+        tabCompress: 'PDF圧縮',
+        dropzoneCompressHint: 'PDFファイルを圧縮してサイズを小さくします（複数選択対応）',
+        dropzoneCompressText: 'PDFファイルをドラッグ＆ドロップまたはクリックしてアップロード（最大100MB）',
+        compressionLevel: '圧縮レベル',
+        compressionLow: '低品質（最大圧縮率）',
+        compressionMedium: '中品質（推奨）',
+        compressionHigh: '高品質（元ファイルに近い）',
+        originalSize: '元のサイズ',
+        compressedSize: '圧縮後',
+        compressionRatio: '削減率',
+        compressPDF: 'PDF圧縮',
+        compressNeedOne: '圧縮するPDFファイルを1つ追加してください',
+        compressDownloadReady: '圧縮完了、クリックしてダウンロード',
+        compressing: '圧縮中...',
+        downloadPDF: 'PDFダウンロード',
+        renameDownload: '名前変更ダウンロード',
+        renameTemplate: '出力ファイル名',
+        renameTemplateHelp: '拡張子なし、例: mydocument',
+        renamePreview: 'プレビュー',
+        renameNoFiles: 'PDFファイルを追加してください',
+        outputFile: '出力ファイル',
+        filesMerged: 'ファイル結合済み',
+        pageEdit: 'ページ編集',
+        pageEditorTitle: 'ページ編集',
+        pageEditorLoading: 'ページ読み込み中...',
+        pageEditorEmpty: 'ページがありません',
+        saveEditedPDF: '保存',
+        confirm: '確認',
+        cancel: 'キャンセル',
+        rotateLeft: '左回転',
+        rotateRight: '右回転',
+        deletePage: '削除',
+        pageCount: 'ページ',
+        noPDFToEdit: 'ページ編集するにはPDFファイルを1つ追加してください',
+        editPDFReady: '編集完了、クリックしてダウンロード',
+        resolution: '解像度',
+        qualityStandard: '標準',
+        qualityHigh: '高品質',
+        compressionEstimate: '推定削減量',
+            },
+    'ko': {
+        title: 'PDF 도구',
+        slogan: '🔒 로컬 처리, 개인정보 보호',
+        tabToImage: 'PDF to 이미지',
+        tabMerge: 'PDF 병합',
+        tabSplit: 'PDF 분할',
+        tabCompress: 'PDF 압축',
+        dropzoneText: 'PDF 파일을 여기에 드래그하거나 클릭하여 업로드（최대 100MB）',
+        dropzoneHint: 'PDF 파일 지원',
+        dropzoneMergeText: 'PDF 파일을 여기에 드래그하거나 클릭하여 업로드（병합용, 최대 100MB）',
+        dropzoneMergeHint: '여러 PDF를 하나로 병합',
+        dropzoneSplitText: 'PDF 파일을 여기에 드래그하거나 클릭하여 업로드（분할용, 최대 100MB）',
+        dropzoneSplitHint: 'PDF를 개별 페이지로 분할',
+        outputFormat: '출력 형식',
+        quality: '품질',
+        downloadAll: '모두 다운로드',
+        processing: '처리 중...',
+        noFiles: 'PDF 파일을 추가해 주세요',
+        processingFile: '처리 중: ',
+        processingPage: '페이지',
+        downloadOption: '다운로드',
+        downloadZip: 'ZIP으로 다운로드',
+        downloadSeparate: '개별 다운로드',
+        mergeDownloadReady: '병합 완료, 클릭하여 다운로드',
+        splitDownloadReady: '분할 완료, 클릭하여 다운로드',
+        mergeTitle: 'PDF 병합',
+        splitTitle: 'PDF 분할',
+        addFiles: '파일 추가',
+        clearAll: '모두 지우기',
+        merge: '병합',
+        split: '분할',
+        pageRange: '페이지 범위',
+        download: '다운로드',
+        mergeNeedTwo: 'PDF 파일을 2개 이상 추가해 주세요',
+        splitNeedOne: 'PDF 파일을 1개만 추가해 주세요',
+        fileTooLarge: '파일이 너무 큽니다. 최대 크기는 100MB입니다.',
+        tabCompress: 'PDF 압축',
+        dropzoneCompressHint: 'PDF 파일을 압축하여 크기를 줄입니다（다중 선택 지원）',
+        dropzoneCompressText: 'PDF 파일을 여기에 드래그하거나 클릭하여 업로드（최대 100MB）',
+        compressionLevel: '압축 수준',
+        compressionLow: '저품질（최대 압축률）',
+        compressionMedium: '중품질（권장）',
+        compressionHigh: '고품질（원본에 가까움）',
+        originalSize: '원본 크기',
+        compressedSize: '압축 후',
+        compressionRatio: '감소율',
+        compressPDF: 'PDF 압축',
+        compressNeedOne: '압축할 PDF 파일을 1개 추가해 주세요',
+        compressDownloadReady: '압축 완료, 클릭하여 다운로드',
+        compressing: '압축 중...',
+        downloadPDF: 'PDF 다운로드',
+        renameDownload: '이름 변경 다운로드',
+        renameTemplate: '출력 파일명',
+        renameTemplateHelp: '확장자 없이 입력, 예: mydocument',
+        renamePreview: '미리보기',
+        renameNoFiles: 'PDF 파일을 추가해 주세요',
+        outputFile: '출력 파일',
+        filesMerged: '파일 병합됨',
+        pageEdit: '페이지 편집',
+        pageEditorTitle: '페이지 편집',
+        pageEditorLoading: '페이지 로딩 중...',
+        pageEditorEmpty: '페이지가 없습니다',
+        saveEditedPDF: '저장',
+        confirm: '확인',
+        cancel: '취소',
+        rotateLeft: '왼쪽 회전',
+        rotateRight: '오른쪽 회전',
+        deletePage: '삭제',
+        pageCount: '페이지',
+        noPDFToEdit: '페이지 편집하려면 PDF 파일을 1개 추가해 주세요',
+        editPDFReady: '편집 완료, 클릭하여 다운로드',
+        resolution: '해상도',
+        qualityStandard: '표준',
+        qualityHigh: '고품질',
+        compressionEstimate: '예상 감소량',
+            }
+};
+
+let currentLang = 'en';
+
+function getI18n(key) {
+    return I18N[currentLang]?.[key] || I18N['en'][key] || key;
+}
+
+function setLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem('pdf-tools-lang', lang);
+    updateUI();
+    // Sync active state on language buttons
+    document.querySelectorAll('.lang-switch button').forEach(btn => {
+        if (btn.dataset.lang === lang) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+    // Sync dropdown selection
+    const langSelect = document.getElementById('lang-select');
+    if (langSelect) {
+        langSelect.value = lang;
+    }
+}
+
+function updateUI() {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = getI18n(el.dataset.i18n);
+    });
+}
+
+// Initialize language from URL or localStorage or browser
+(function initLang() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const langParam = urlParams.get('lang');
+    if (langParam && I18N[langParam]) {
+        setLanguage(langParam);
+        return;
+    }
+
+    const saved = localStorage.getItem('pdf-tools-lang');
+    if (saved && I18N[saved]) {
+        setLanguage(saved);
+        return;
+    }
+
+    // Detect browser language
+    const browserLang = navigator.language || navigator.userLanguage;
+    let targetLang = 'en';
+
+    if (browserLang.startsWith('zh-TW') || browserLang.startsWith('zh-HK')) {
+        targetLang = 'zh-TW';
+    } else if (browserLang.startsWith('zh')) {
+        targetLang = 'zh-CN';
+    } else if (browserLang.startsWith('ja')) {
+        targetLang = 'ja';
+    } else if (browserLang.startsWith('ko')) {
+        targetLang = 'ko';
+    }
+
+    setLanguage(targetLang);
+})();
+
+// Language button click handlers
+document.querySelectorAll('.lang-switch button').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-switch button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        setLanguage(btn.dataset.lang);
+    });
+});
+
+// Language dropdown handler
+const langSelect = document.getElementById('lang-select');
+if (langSelect) {
+    langSelect.addEventListener('change', () => {
+        setLanguage(langSelect.value);
+    });
+}
+
+// ========== High Quality Mode ==========
+let highQualityMode = false;
+
+function updateQualityUI() {
+    const toggle = document.getElementById('highQualityToggle');
+    const label = document.getElementById('qualityModeLabel');
+    if (toggle) {
+        highQualityMode = toggle.checked;
+    }
+    if (label) {
+        if (highQualityMode) {
+            label.className = 'quality-high';
+            label.textContent = getI18n('qualityHigh');
+        } else {
+            label.className = 'quality-standard';
+            label.textContent = getI18n('qualityStandard');
+        }
+    }
+}
+
+// Initialize high quality toggle listener
+document.addEventListener('DOMContentLoaded', () => {
+    const toggle = document.getElementById('highQualityToggle');
+    if (toggle) {
+        toggle.addEventListener('change', updateQualityUI);
+    }
+});
+
+// Update quality UI when language changes
+const originalSetLanguage = setLanguage;
+setLanguage = function(lang) {
+    originalSetLanguage(lang);
+    setTimeout(updateQualityUI, 0);
+};
+
+</script>
+<script>
+// PDF to Image conversion functionality
+
+// State
+let pdfFiles = [];
+let outputFormat = 'webp';
+let quality = 80;
+
+// Initialize PDF.js worker
+if (typeof pdfjsLib === 'undefined') {
+    console.error('PDF.js library not loaded');
+    document.body.insertAdjacentHTML('afterbegin', '<div style="color:red;padding:1rem;text-align:center;">Error: PDF.js library failed to load. Please refresh the page.</div>');
+} else {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.js';
+}
+
+// File input handling
+const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
+
+function handleFiles(files) {
+    // Clean up merge/split download buttons if switching tabs
+    const mergeDownloadBtn = document.getElementById('btn-merge-download');
+    if (mergeDownloadBtn) {
+        mergeDownloadBtn.remove();
+        const mergeBtn = document.getElementById('btn-merge');
+        if (mergeBtn) mergeBtn.style.display = '';
+    }
+
+    const pdfOnly = Array.from(files).filter(f => {
+        if (f.size > MAX_FILE_SIZE) {
+            alert(getI18n('fileTooLarge'));
+            return false;
+        }
+        return f.type === 'application/pdf' || f.name.endsWith('.pdf');
+    });
+    pdfOnly.forEach(f => {
+        if (!pdfFiles.some(p => p.name === f.name)) {
+            pdfFiles.push(f);
+        }
+    });
+    renderFileList();
+}
+
+function renderFileList() {
+    const listEl = document.getElementById('fileList-toImage');
+    if (!listEl) return;
+    if (pdfFiles.length === 0) {
+        listEl.innerHTML = '';
+        return;
+    }
+    listEl.innerHTML = `
+        <div class="file-list-header">
+            <button class="btn-clear" onclick="clearPdfFiles()">${getI18n('clearAll')}</button>
+        </div>
+        ${pdfFiles.map((f, i) => `
+        <div class="file-item">
+            <span class="file-item-name">${escapeHtml(f.name)}</span>
+            <span>${(f.size / 1024).toFixed(1)} KB</span>
+            <button class="file-item-remove" onclick="removeFile(${i})">&times;</button>
+        </div>
+        `).join('')}
+    `;
+}
+
+function clearPdfFiles() {
+    pdfFiles = [];
+    renderFileList();
+}
+
+function removeFile(index) {
+    pdfFiles.splice(index, 1);
+    renderFileList();
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+async function convertToImages() {
+    if (pdfFiles.length === 0) {
+        alert(getI18n('noFiles'));
+        return;
+    }
+
+    const btn = document.getElementById('btn-convert');
+    if (!btn) return;
+    btn.disabled = true;
+    btn.textContent = getI18n('processing');
+
+    // Show progress bar
+    const progressContainer = document.getElementById('progress-container-toImage');
+    const progressBar = document.getElementById('progress-bar-toImage');
+    const progressText = document.getElementById('progress-text-toImage');
+    if (progressContainer) progressContainer.style.display = 'block';
+    if (progressBar) progressBar.style.width = '0%';
+
+    try {
+        const results = [];
+        const totalFiles = pdfFiles.length;
+        let processedPages = 0;
+        let totalPages = 0;
+
+        // First pass: count total pages
+        for (const file of pdfFiles) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            totalPages += pdf.numPages;
+        }
+
+        for (let fileIdx = 0; fileIdx < pdfFiles.length; fileIdx++) {
+            const file = pdfFiles[fileIdx];
+            if (progressText) progressText.textContent = `${getI18n('processingFile')}${file.name}`;
+
+            const images = await pdfToImagesWithProgress(file, fileIdx, totalFiles, (page, total) => {
+                processedPages++;
+                const percent = Math.round((processedPages / totalPages) * 100);
+                if (progressBar) progressBar.style.width = percent + '%';
+                if (progressText) progressText.textContent = `${getI18n('processingFile')}${file.name} - ${getI18n('processingPage')} ${page}/${total}`;
+            });
+            results.push(...images);
+        }
+        if (progressContainer) progressContainer.style.display = 'none';
+        downloadImages(results);
+    } catch (err) {
+        console.error(err);
+        alert('Conversion failed: ' + err.message);
+        if (progressContainer) progressContainer.style.display = 'none';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = getI18n('downloadAll');
+    }
+}
+
+async function pdfToImagesWithProgress(file, fileIndex, totalFiles, onProgress) {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const images = [];
+    const numPages = pdf.numPages;
+
+    for (let i = 1; i <= numPages; i++) {
+        const page = await pdf.getPage(i);
+        const scale = highQualityMode ? 300 / 72 : 2;
+        const viewport = page.getViewport({ scale });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        const blob = await new Promise(resolve => {
+            canvas.toBlob(resolve, `image/${outputFormat}`, quality / 100);
+        });
+
+        canvas.width = 0;
+        canvas.height = 0;
+        canvas.remove();
+
+        images.push({
+            name: file.name.replace('.pdf', `_page${i}.${outputFormat}`),
+            blob
+        });
+
+        onProgress(i, numPages);
+    }
+
+    return images;
+}
+
+function downloadImages(images) {
+    const validFormats = ['webp', 'jpeg', 'png'];
+    if (!validFormats.includes(outputFormat)) {
+        outputFormat = 'webp';
+    }
+
+    if (images.length === 1) {
+        downloadBlob(images[0].blob, images[0].name);
+    } else {
+        showDownloadDialog(images);
+    }
+}
+
+function showDownloadDialog(images) {
+    const dialog = document.createElement('div');
+    dialog.className = 'download-dialog';
+    dialog.innerHTML = `
+        <div class="download-dialog-content">
+            <h3>${getI18n('downloadOption')}</h3>
+            <button id="btn-download-zip" class="btn-primary">${getI18n('downloadZip')}</button>
+            <button id="btn-download-separate" class="btn-primary">${getI18n('downloadSeparate')}</button>
+            <button id="btn-download-cancel" class="btn-secondary">Cancel</button>
+        </div>
+    `;
+    document.body.appendChild(dialog);
+
+    document.getElementById('btn-download-zip').onclick = () => {
+        downloadAsZip(images);
+        document.body.removeChild(dialog);
+    };
+    document.getElementById('btn-download-separate').onclick = () => {
+        images.forEach(img => downloadBlob(img.blob, img.name));
+        document.body.removeChild(dialog);
+    };
+    document.getElementById('btn-download-cancel').onclick = () => {
+        document.body.removeChild(dialog);
+    };
+}
+
+async function downloadAsZip(images) {
+    const zip = new JSZip();
+    for (const img of images) {
+        const arrayBuffer = await img.blob.arrayBuffer();
+        zip.file(img.name, arrayBuffer);
+    }
+    const content = await zip.generateAsync({ type: 'blob' });
+    const timestamp = new Date().toISOString().slice(0, 10);
+    downloadBlob(content, `images_${timestamp}.zip`);
+}
+
+function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// Format and quality controls
+const formatSelect = document.getElementById('outputFormat');
+const qualitySlider = document.getElementById('qualitySlider');
+const qualityValue = document.getElementById('qualityValue');
+
+if (formatSelect) {
+    formatSelect.addEventListener('change', (e) => {
+        outputFormat = e.target.value;
+    });
+}
+
+if (qualitySlider) {
+    qualitySlider.addEventListener('input', (e) => {
+        quality = parseInt(e.target.value);
+        if (qualityValue) {
+            qualityValue.textContent = quality;
+        }
+    });
+}
+
+// Convert button handler
+const convertBtn = document.getElementById('btn-convert');
+if (convertBtn) {
+    convertBtn.addEventListener('click', convertToImages);
+}
+
+// PDF Merge/Split functionality
+
+// State for merge/split
+let mergeFiles = [];
+
+function handleMergeFiles(files) {
+    // Clean up previous download buttons
+    const existingDownload = document.getElementById('btn-merge-download');
+    if (existingDownload) {
+        existingDownload.remove();
+        const mergeBtn = document.getElementById('btn-merge');
+        if (mergeBtn) mergeBtn.style.display = '';
+    }
+    document.querySelectorAll('.split-download-btn').forEach(b => b.remove());
+    const splitBtn = document.getElementById('btn-split');
+    if (splitBtn) splitBtn.style.display = '';
+
+    // Clean up pack panel
+    const renamePanel = document.getElementById('rename-panel');
+    if (renamePanel) renamePanel.style.display = 'none';
+    const renameBtn = document.getElementById('btn-rename');
+    if (renameBtn) renameBtn.style.display = '';
+
+    const pdfOnly = Array.from(files).filter(f => {
+        if (f.size > MAX_FILE_SIZE) {
+            alert(getI18n('fileTooLarge'));
+            return false;
+        }
+        return f.type === 'application/pdf' || f.name.endsWith('.pdf');
+    });
+    pdfOnly.forEach(f => {
+        if (!mergeFiles.some(p => p.name === f.name)) {
+            mergeFiles.push(f);
+        }
+    });
+    renderMergeFileList();
+}
+
+function renderMergeFileList() {
+    const listEl = document.getElementById('fileList-merge');
+    if (!listEl) return;
+    if (mergeFiles.length === 0) {
+        listEl.innerHTML = '';
+        return;
+    }
+    listEl.innerHTML = `
+        <div class="file-list-header">
+            <button class="btn-clear" onclick="clearMergeFiles()">${getI18n('clearAll')}</button>
+        </div>
+        ${mergeFiles.map((f, i) => `
+        <div class="file-item">
+            <span>${i + 1}.</span>
+            <span class="file-item-name">${escapeHtml(f.name)}</span>
+            <span>${(f.size / 1024).toFixed(1)} KB</span>
+            <button class="file-item-remove" onclick="removeMergeFile(${i})">&times;</button>
+        </div>
+        `).join('')}
+    `;
+}
+
+function clearMergeFiles() {
+    mergeFiles = [];
+    renderMergeFileList();
+}
+
+function removeMergeFile(index) {
+    mergeFiles.splice(index, 1);
+    renderMergeFileList();
+}
+
+async function mergePDFs() {
+    if (mergeFiles.length < 2) {
+        alert(getI18n('mergeNeedTwo'));
+        return;
+    }
+
+    const btn = document.getElementById('btn-merge');
+    if (!btn) return;
+    btn.disabled = true;
+    btn.textContent = getI18n('processing');
+
+    // Show progress bar
+    const progressContainer = document.getElementById('progress-container-merge');
+    const progressBar = document.getElementById('progress-bar-merge');
+    const progressText = document.getElementById('progress-text-merge');
+    if (progressContainer) progressContainer.style.display = 'block';
+    if (progressBar) progressBar.style.width = '0%';
+
+    try {
+        const { jsPDF } = window.jspdf;
+        const pdfDoc = new jsPDF();
+        // Remove default blank page - addPage() adds pages, not replaces
+        pdfDoc.deletePage(1);
+
+        console.log('Starting merge with', mergeFiles.length, 'files');
+
+        // Process each file
+        for (let fileIdx = 0; fileIdx < mergeFiles.length; fileIdx++) {
+            const file = mergeFiles[fileIdx];
+            if (progressText) progressText.textContent = `${getI18n('processingFile')}${file.name}`;
+
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+            console.log('Processing file:', file.name, 'with', pdf.numPages, 'pages');
+            file._pageCount = pdf.numPages; // Store for progress calculation
+
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const viewport = page.getViewport({ scale: 2 });
+
+                const canvas = document.createElement('canvas');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = 'white';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                await page.render({ canvasContext: ctx, viewport }).promise;
+
+                const pageWidth = page.getViewport({ scale: 1 }).width;
+                const pageHeight = page.getViewport({ scale: 1 }).height;
+
+                // Convert points to mm for jsPDF (1 point = 0.352778 mm)
+                let pageWidthMm = pageWidth * 0.352778;
+                let pageHeightMm = pageHeight * 0.352778;
+
+                // Ensure minimum page size (avoid division issues)
+                if (pageWidthMm < 20) pageWidthMm = 210;
+                if (pageHeightMm < 20) pageHeightMm = 297;
+
+                // Use full page size for content (no margin scaling to avoid blank pages)
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+                // Add new page with correct dimensions
+                pdfDoc.addPage([pageWidthMm, pageHeightMm]);
+
+                // Add image at full page size (cover entire page)
+                pdfDoc.addImage(imgData, 'JPEG', 0, 0, pageWidthMm, pageHeightMm);
+
+                canvas.width = 0;
+                canvas.height = 0;
+                canvas.remove();
+
+                const totalFilePages = mergeFiles.reduce((sum, f) => sum + f._pageCount || 0, 0);
+                const currentProgress = mergeFiles.slice(0, fileIdx).reduce((sum, f) => sum + (f._pageCount || 0), 0) + i;
+                const percent = Math.round((currentProgress / totalFilePages) * 100);
+                if (progressBar) progressBar.style.width = percent + '%';
+                if (progressText) progressText.textContent = `${getI18n('processingFile')}${file.name} - ${getI18n('processingPage')} ${i}/${pdf.numPages}`;
+            }
+        }
+
+        if (progressContainer) progressContainer.style.display = 'none';
+        console.log('Saving merged PDF...');
+
+        // Store the PDF blob for user to download
+        const pdfBlob = pdfDoc.output('blob');
+        showMergeDownloadButton(pdfBlob);
+
+        console.log('Merge complete');
+    } catch (err) {
+        console.error('Merge error:', err);
+        alert('Merge failed: ' + err.message);
+        if (progressContainer) progressContainer.style.display = 'none';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = getI18n('merge');
+    }
+}
+
+function showMergeDownloadButton(pdfBlob) {
+    // Remove existing download button if any
+    const existing = document.getElementById('btn-merge-download');
+    if (existing) existing.remove();
+
+    const btn = document.getElementById('btn-merge');
+    if (!btn) return;
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.id = 'btn-merge-download';
+    downloadBtn.className = 'btn-primary';
+    downloadBtn.style.marginLeft = '0.5rem';
+    downloadBtn.style.background = '#10b981';
+    downloadBtn.textContent = `${getI18n('mergeDownloadReady')} (merged.pdf)`;
+    downloadBtn.onclick = () => {
+        downloadBlob(pdfBlob, 'merged.pdf');
+        downloadBtn.remove();
+    };
+
+    btn.parentNode.insertBefore(downloadBtn, btn.nextSibling);
+    btn.style.display = 'none';
+}
+
+function showSplitDownloadButton(pdfBlob, filename) {
+    // Remove existing download button if any
+    const existing = document.getElementById('btn-split-download');
+    if (existing) existing.remove();
+
+    const btn = document.getElementById('btn-split');
+    if (!btn) return;
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.id = 'btn-split-download';
+    downloadBtn.className = 'btn-primary';
+    downloadBtn.style.marginLeft = '0.5rem';
+    downloadBtn.style.background = '#10b981';
+    downloadBtn.textContent = `${getI18n('splitDownloadReady')} (split_pages.zip)`;
+    downloadBtn.onclick = () => {
+        downloadBlob(pdfBlob, filename);
+        downloadBtn.remove();
+    };
+
+    btn.parentNode.insertBefore(downloadBtn, btn.nextSibling);
+    btn.style.display = 'none';
+}
+
+async function splitPDF() {
+    if (splitFiles.length !== 1) {
+        alert(getI18n('splitNeedOne'));
+        return;
+    }
+
+    const btn = document.getElementById('btn-split');
+    if (!btn) return;
+    btn.disabled = true;
+    btn.textContent = getI18n('processing');
+
+    // Show progress bar
+    const progressContainer = document.getElementById('progress-container-split');
+    const progressBar = document.getElementById('progress-bar-split');
+    const progressText = document.getElementById('progress-text-split');
+    if (progressContainer) progressContainer.style.display = 'block';
+    if (progressBar) progressBar.style.width = '0%';
+
+    try {
+        const file = splitFiles[0];
+        if (progressText) progressText.textContent = `${getI18n('processingFile')}${file.name}`;
+
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const totalPages = pdf.numPages;
+
+        // First pass: count total pages (already have this from above)
+        // Store page blobs for download
+        const pageBlobs = [];
+
+        for (let i = 1; i <= totalPages; i++) {
+            const page = await pdf.getPage(i);
+            const viewport = page.getViewport({ scale: 2 });
+
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
+
+            const { jsPDF } = window.jspdf;
+            const pdfDoc = new jsPDF();
+            // Remove default blank page
+            pdfDoc.deletePage(1);
+
+            let pageWidthMm = page.getViewport({ scale: 1 }).width * 0.352778;
+            let pageHeightMm = page.getViewport({ scale: 1 }).height * 0.352778;
+            if (pageWidthMm < 20) pageWidthMm = 210;
+            if (pageHeightMm < 20) pageHeightMm = 297;
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+            pdfDoc.addPage([pageWidthMm, pageHeightMm]);
+            pdfDoc.addImage(imgData, 'JPEG', 0, 0, pageWidthMm, pageHeightMm);
+
+            const blob = pdfDoc.output('blob');
+            pageBlobs.push({ blob, filename: `page_${i}.pdf` });
+
+            canvas.width = 0;
+            canvas.height = 0;
+            canvas.remove();
+
+            const percent = Math.round((i / totalPages) * 100);
+            if (progressBar) progressBar.style.width = percent + '%';
+            if (progressText) progressText.textContent = `${getI18n('processingFile')}${file.name} - ${getI18n('processingPage')} ${i}/${totalPages}`;
+        }
+
+        if (progressContainer) progressContainer.style.display = 'none';
+        showSplitDownloadButtons(pageBlobs);
+    } catch (err) {
+        console.error(err);
+        alert('Split failed: ' + err.message);
+        if (progressContainer) progressContainer.style.display = 'none';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = getI18n('split');
+    }
+}
+
+function showSplitDownloadButtons(pageBlobs) {
+    // Remove existing download buttons if any
+    document.querySelectorAll('.split-download-btn').forEach(b => b.remove());
+
+    const btn = document.getElementById('btn-split');
+    if (!btn) return;
+
+    // Add single ZIP download button
+    const zipBtn = document.createElement('button');
+    zipBtn.className = 'btn-primary split-download-btn';
+    zipBtn.style.marginLeft = '0.5rem';
+    zipBtn.style.background = '#10b981';
+    zipBtn.textContent = getI18n('splitDownloadReady');
+    zipBtn.onclick = async () => {
+        const zip = new JSZip();
+        for (const item of pageBlobs) {
+            const arrayBuffer = await item.blob.arrayBuffer();
+            zip.file(item.filename, arrayBuffer);
+        }
+        const content = await zip.generateAsync({ type: 'blob' });
+        downloadBlob(content, 'split_pages.zip');
+        // Clean up buttons after download
+        setTimeout(() => {
+            document.querySelectorAll('.split-download-btn').forEach(b => b.remove());
+            btn.style.display = '';
+        }, 1000);
+    };
+    btn.parentNode.insertBefore(zipBtn, btn.nextSibling);
+    btn.style.display = 'none';
+}
+
+// Merge/Split button handlers
+const mergeBtn = document.getElementById('btn-merge');
+const splitBtn = document.getElementById('btn-split');
+
+if (mergeBtn) {
+    mergeBtn.addEventListener('click', mergePDFs);
+}
+
+if (splitBtn) {
+    splitBtn.addEventListener('click', splitPDF);
+}
+
+// PDF Compress functionality
+
+// State for compress
+let compressFiles = [];
+
+// Compression quality settings
+const COMPRESSION_QUALITY = {
+    low: 0.3,      // 30% JPEG quality - max compression
+    medium: 0.6,   // 60% JPEG quality - recommended
+    high: 0.85     // 85% JPEG quality - close to original
+};
+
+function handleCompressFiles(files) {
+    // Clean up previous download buttons
+    const existingDownload = document.getElementById('btn-compress-download');
+    if (existingDownload) {
+        existingDownload.remove();
+        const compressBtn = document.getElementById('btn-compress');
+        if (compressBtn) compressBtn.style.display = '';
+    }
+
+    const pdfOnly = Array.from(files).filter(f => {
+        if (f.size > MAX_FILE_SIZE) {
+            alert(getI18n('fileTooLarge'));
+            return false;
+        }
+        return f.type === 'application/pdf' || f.name.endsWith('.pdf');
+    });
+    pdfOnly.forEach(f => {
+        if (!compressFiles.some(p => p.name === f.name)) {
+            compressFiles.push(f);
+        }
+    });
+    renderCompressFileList();
+}
+
+function renderCompressFileList() {
+    const listEl = document.getElementById('fileList-compress');
+    if (!listEl) return;
+    if (compressFiles.length === 0) {
+        listEl.innerHTML = '';
+        return;
+    }
+    listEl.innerHTML = `
+        <div class="file-list-header">
+            <button class="btn-clear" onclick="clearCompressFiles()">${getI18n('clearAll')}</button>
+        </div>
+        ${compressFiles.map((f, i) => `
+        <div class="file-item">
+            <span>${i + 1}.</span>
+            <span class="file-item-name">${escapeHtml(f.name)}</span>
+            <span>${(f.size / 1024).toFixed(1)} KB</span>
+            <button class="file-item-remove" onclick="removeCompressFile(${i})">&times;</button>
+        </div>
+        `).join('')}
+    `;
+}
+
+function clearCompressFiles() {
+    compressFiles = [];
+    renderCompressFileList();
+}
+
+function removeCompressFile(index) {
+    compressFiles.splice(index, 1);
+    renderCompressFileList();
+}
+
+function getCompressionLevel() {
+    const selected = document.querySelector('input[name="compressionLevel"]:checked');
+    return selected ? selected.value : 'medium';
+}
+
+// Update compression estimate display
+function updateCompressionEstimate() {
+    const estimateEl = document.getElementById('compression-estimate');
+    const estimatePercent = document.getElementById('estimate-percent');
+    if (!estimateEl || !estimatePercent) return;
+
+    const level = getCompressionLevel();
+    let estimate = '20-40%';
+    if (level === 'low') {
+        estimate = '60-80%';
+    } else if (level === 'medium') {
+        estimate = '40-60%';
+    } else if (level === 'high') {
+        estimate = '10-30%';
+    }
+    estimatePercent.textContent = estimate;
+    estimateEl.style.display = 'block';
+}
+
+// Set up compression level change listeners
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[name="compressionLevel"]').forEach(radio => {
+        radio.addEventListener('change', updateCompressionEstimate);
+    });
+});
+
+function formatFileSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+async function compressPDF() {
+    if (compressFiles.length !== 1) {
+        alert(getI18n('compressNeedOne'));
+        return;
+    }
+
+    const btn = document.getElementById('btn-compress');
+    if (!btn) return;
+    btn.disabled = true;
+    btn.textContent = getI18n('compressing');
+
+    // Show progress bar
+    const progressContainer = document.getElementById('progress-container-compress');
+    const progressBar = document.getElementById('progress-bar-compress');
+    const progressText = document.getElementById('progress-text-compress');
+    if (progressContainer) progressContainer.style.display = 'block';
+    if (progressBar) progressBar.style.width = '0%';
+
+    try {
+        const file = compressFiles[0];
+        const compressionLevel = getCompressionLevel();
+        const jpegQuality = COMPRESSION_QUALITY[compressionLevel];
+
+        if (progressText) progressText.textContent = `${getI18n('processingFile')}${file.name}`;
+
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const totalPages = pdf.numPages;
+
+        const { jsPDF } = window.jspdf;
+        const pdfDoc = new jsPDF();
+        // Remove default blank page
+        pdfDoc.deletePage(1);
+        let firstPage = true;
+
+        for (let i = 1; i <= totalPages; i++) {
+            const page = await pdf.getPage(i);
+            const viewport = page.getViewport({ scale: 2 });
+
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
+
+            const pageWidth = page.getViewport({ scale: 1 }).width;
+            const pageHeight = page.getViewport({ scale: 1 }).height;
+            let pageWidthMm = pageWidth * 0.352778;
+            let pageHeightMm = pageHeight * 0.352778;
+            if (pageWidthMm < 20) pageWidthMm = 210;
+            if (pageHeightMm < 20) pageHeightMm = 297;
+
+            const imgData = canvas.toDataURL('image/jpeg', jpegQuality);
+            pdfDoc.addPage([pageWidthMm, pageHeightMm]);
+            pdfDoc.addImage(imgData, 'JPEG', 0, 0, pageWidthMm, pageHeightMm);
+
+            canvas.width = 0;
+            canvas.height = 0;
+            canvas.remove();
+
+            const percent = Math.round((i / totalPages) * 100);
+            if (progressBar) progressBar.style.width = percent + '%';
+            if (progressText) progressText.textContent = `${getI18n('processingFile')}${file.name} - ${getI18n('processingPage')} ${i}/${totalPages}`;
+        }
+
+        if (progressContainer) progressContainer.style.display = 'none';
+
+        // Get the compressed PDF blob
+        const compressedBlob = pdfDoc.output('blob');
+
+        // Calculate and display compression info
+        const originalSize = file.size;
+        const compressedSize = compressedBlob.size;
+        const reductionPercent = Math.round((1 - compressedSize / originalSize) * 100);
+
+        const originalSizeEl = document.getElementById('original-size');
+        const compressedSizeEl = document.getElementById('compressed-size');
+        const compressionRatioEl = document.getElementById('compression-ratio');
+        const compressionInfo = document.getElementById('compression-info');
+
+        if (originalSizeEl) originalSizeEl.textContent = formatFileSize(originalSize);
+        if (compressedSizeEl) compressedSizeEl.textContent = formatFileSize(compressedSize);
+        if (compressionRatioEl) compressionRatioEl.textContent = `${getI18n('compressionRatio')}${reductionPercent}%`;
+        if (compressionInfo) compressionInfo.style.display = 'block';
+
+        showCompressDownloadButton(compressedBlob, file.name);
+    } catch (err) {
+        console.error('Compression error:', err);
+        alert('Compression failed: ' + err.message);
+        if (progressContainer) progressContainer.style.display = 'none';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = getI18n('compressPDF');
+    }
+}
+
+function showCompressDownloadButton(pdfBlob, originalName) {
+    // Remove existing download button if any
+    const existing = document.getElementById('btn-compress-download');
+    if (existing) existing.remove();
+
+    const btn = document.getElementById('btn-compress');
+    if (!btn) return;
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.id = 'btn-compress-download';
+    downloadBtn.className = 'btn-primary';
+    downloadBtn.style.marginLeft = '0.5rem';
+    downloadBtn.style.background = '#10b981';
+    const compressedName = originalName.replace('.pdf', '_compressed.pdf');
+    downloadBtn.textContent = `${getI18n('compressDownloadReady')} (${compressedName})`;
+    downloadBtn.onclick = () => {
+        downloadBlob(pdfBlob, compressedName);
+        downloadBtn.remove();
+    };
+
+    btn.parentNode.insertBefore(downloadBtn, btn.nextSibling);
+    btn.style.display = 'none';
+}
+
+// Batch Rename functionality
+
+function parseRenameTemplate(template, originalName, index, totalCount) {
+    const baseName = originalName.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]/g, '_');
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const page = index + 1;
+
+    // Filter out invalid file name characters
+    const sanitized = template.replace(/[\\/:*?"<>|]/g, '_');
+
+    // Replace {n} with default padding or {n:3} with custom padding
+    const result = sanitized.replace(/\{n(?::(\d+))?\}/g, (match, padding) => {
+        const padLength = padding ? parseInt(padding, 10) : String(totalCount).length;
+        return String(index + 1).padStart(padLength, '0');
+    });
+
+    return result
+        .replace(/\{filename\}/g, baseName)
+        .replace(/\{date\}/g, date)
+        .replace(/\{page\}/g, String(page));
+}
+
+function showRenamePreview() {
+    const outputName = document.getElementById('rename-template-input')?.value || 'merged';
+    const previewEl = document.getElementById('rename-preview');
+    if (!previewEl) return;
+
+    if (mergeFiles.length === 0) {
+        previewEl.innerHTML = `<p style="color: #666;">${getI18n('renameNoFiles')}</p>`;
+        return;
+    }
+
+    let finalName = outputName;
+    if (!finalName.toLowerCase().endsWith('.pdf')) {
+        finalName += '.pdf';
+    }
+    previewEl.innerHTML = `<div style="padding: 0.5rem; background: #f5f5f5; border-radius: 6px;">
+        <div style="color: #666;">${getI18n('outputFile') || 'Output file'}:</div>
+        <div style="color: #4F46E5; font-weight: 500;">${escapeHtml(finalName)}</div>
+        <div style="color: #999; font-size: 0.875rem; margin-top: 0.25rem;">${mergeFiles.length} ${getI18n('filesMerged') || 'files merged'}</div>
+    </div>`;
+}
+
+async function showRenamePanel() {
+    if (mergeFiles.length === 0) {
+        alert(getI18n('renameNoFiles'));
+        return;
+    }
+
+    const renamePanel = document.getElementById('rename-panel');
+    const renameBtn = document.getElementById('btn-rename');
+    if (!renameBtn) return;
+
+    // Show rename panel
+    if (renamePanel) renamePanel.style.display = 'block';
+    renameBtn.style.display = 'none';
+
+    // Set up live preview
+    const templateInput = document.getElementById('rename-template-input');
+    if (templateInput) {
+        templateInput.addEventListener('input', showRenamePreview);
+        templateInput.value = 'merged';
+        showRenamePreview();
+    }
+}
+
+async function confirmRenameDownload() {
+    if (mergeFiles.length === 0) return;
+
+    const btn = document.getElementById('btn-rename-confirm');
+    const progressContainer = document.getElementById('progress-container-merge');
+    const progressBar = document.getElementById('progress-bar-merge');
+    const progressText = document.getElementById('progress-text-merge');
+
+    if (btn) btn.disabled = true;
+    if (progressContainer) progressContainer.style.display = 'block';
+    if (progressBar) progressBar.style.width = '0%';
+
+    const outputName = document.getElementById('rename-template-input')?.value || 'merged';
+    let finalName = outputName;
+    if (!finalName.toLowerCase().endsWith('.pdf')) {
+        finalName += '.pdf';
+    }
+
+    try {
+        const { jsPDF } = window.jspdf;
+        const pdfDoc = new jsPDF();
+        // Remove default blank page
+        pdfDoc.deletePage(1);
+
+        const totalFiles = mergeFiles.length;
+        let processedPages = 0;
+        const totalPages = await calculateTotalPages();
+
+        if (progressText) progressText.textContent = getI18n('processing') || 'Processing...';
+
+        for (let fileIdx = 0; fileIdx < mergeFiles.length; fileIdx++) {
+            const file = mergeFiles[fileIdx];
+            if (progressText) progressText.textContent = `${getI18n('processingFile')}${file.name}`;
+
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const viewport = page.getViewport({ scale: 2 });
+
+                const canvas = document.createElement('canvas');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = 'white';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                await page.render({ canvasContext: ctx, viewport }).promise;
+
+                const pageWidth = page.getViewport({ scale: 1 }).width;
+                const pageHeight = page.getViewport({ scale: 1 }).height;
+
+                let pageWidthMm = pageWidth * 0.352778;
+                let pageHeightMm = pageHeight * 0.352778;
+
+                if (pageWidthMm < 20) pageWidthMm = 210;
+                if (pageHeightMm < 20) pageHeightMm = 297;
+
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                pdfDoc.addPage([pageWidthMm, pageHeightMm]);
+                pdfDoc.addImage(imgData, 'JPEG', 0, 0, pageWidthMm, pageHeightMm);
+
+                canvas.width = 0;
+                canvas.height = 0;
+                canvas.remove();
+
+                processedPages++;
+                const percent = Math.round((processedPages / totalPages) * 100);
+                if (progressBar) progressBar.style.width = percent + '%';
+            }
+        }
+
+        if (progressContainer) progressContainer.style.display = 'none';
+
+        const blob = pdfDoc.output('blob');
+        downloadBlob(blob, finalName);
+        cancelRenamePanel();
+    } catch (err) {
+        console.error('Rename error:', err);
+        if (progressContainer) progressContainer.style.display = 'none';
+        alert('Rename failed: ' + err.message);
+        cancelRenamePanel();
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+async function calculateTotalPages() {
+    let total = 0;
+    for (const file of mergeFiles) {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        total += pdf.numPages;
+    }
+    return total;
+}
+
+function cancelRenamePanel() {
+    const renamePanel = document.getElementById('rename-panel');
+    const renameBtn = document.getElementById('btn-rename');
+    if (renamePanel) renamePanel.style.display = 'none';
+    if (renameBtn) renameBtn.style.display = '';
+}
+
+document.getElementById('btn-rename')?.addEventListener('click', showRenamePanel);
+document.getElementById('btn-rename-confirm')?.addEventListener('click', confirmRenameDownload);
+document.getElementById('btn-rename-cancel')?.addEventListener('click', cancelRenamePanel);
+
+// Compress button handler
+const compressBtn = document.getElementById('btn-compress');
+if (compressBtn) {
+    compressBtn.addEventListener('click', compressPDF);
+}
+
+// Page Editor functionality
+let pageEditorState = {
+    pdf: null,          // PDF.js document
+    file: null,          // Original file
+    pages: [],           // Array of { pageNum, rotation, deleted, canvas }
+    currentDragIndex: null
+};
+
+async function openPageEditor() {
+    if (splitFiles.length !== 1) {
+        alert(getI18n('noPDFToEdit'));
+        return;
+    }
+
+    const file = splitFiles[0];
+    const modal = document.getElementById('page-editor-modal');
+    const grid = document.getElementById('page-editor-grid');
+    const emptyMsg = document.getElementById('page-editor-empty');
+
+    if (!modal || !grid) return;
+
+    // Reset state
+    pageEditorState.pdf = null;
+    pageEditorState.file = file;
+    pageEditorState.pages = [];
+    pageEditorState.currentDragIndex = null;
+
+    // Show modal
+    modal.classList.add('active');
+
+    // Clear grid and show loading
+    grid.innerHTML = '';
+    if (emptyMsg) {
+        grid.appendChild(emptyMsg);
+        emptyMsg.style.display = 'block';
+    }
+
+    try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        pageEditorState.pdf = pdf;
+
+        // Hide loading message
+        if (emptyMsg) emptyMsg.style.display = 'none';
+
+        // Render all pages
+        const numPages = pdf.numPages;
+        for (let i = 1; i <= numPages; i++) {
+            const pageData = {
+                pageNum: i,
+                rotation: 0,
+                deleted: false,
+                canvas: null
+            };
+            pageEditorState.pages.push(pageData);
+
+            const thumb = await createPageThumbnail(pdf, i, i - 1);
+            grid.appendChild(thumb);
+        }
+
+        // Update page count
+        updatePageEditorCount();
+    } catch (err) {
+        console.error('Error loading PDF for editing:', err);
+        if (emptyMsg) emptyMsg.textContent = 'Error loading PDF: ' + err.message;
+    }
+}
+
+async function createPageThumbnail(pdf, pageNum, index) {
+    const page = await pdf.getPage(pageNum);
+    const scale = 0.5; // Smaller scale for thumbnails
+    const viewport = page.getViewport({ scale });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Apply rotation from state
+    const pageData = pageEditorState.pages[index];
+    if (pageData && pageData.rotation) {
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate((pageData.rotation * Math.PI) / 180);
+        ctx.translate(-canvas.width / 2, -canvas.height / 2);
+    }
+
+    await page.render({ canvasContext: ctx, viewport }).promise;
+
+    // Store canvas reference
+    pageData.canvas = canvas;
+
+    // Create thumbnail element
+    const thumb = document.createElement('div');
+    thumb.className = 'page-thumb';
+    thumb.dataset.index = index;
+    thumb.draggable = true;
+
+    thumb.appendChild(canvas);
+
+    const info = document.createElement('div');
+    info.className = 'page-thumb-info';
+    info.innerHTML = `<span class="page-thumb-number">${getI18n('pageCount').split(' ')[0]} ${pageNum}</span>`;
+    thumb.appendChild(info);
+
+    const actions = document.createElement('div');
+    actions.className = 'page-thumb-actions';
+    actions.innerHTML = `
+        <button class="rotate-left" title="${getI18n('rotateLeft')}" data-index="${index}">↺</button>
+        <button class="rotate-right" title="${getI18n('rotateRight')}" data-index="${index}">↻</button>
+        <button class="delete-page" title="${getI18n('deletePage')}" data-index="${index}">×</button>
+    `;
+    thumb.appendChild(actions);
+
+    // Drag and drop handlers
+    thumb.addEventListener('dragstart', handleDragStart);
+    thumb.addEventListener('dragend', handleDragEnd);
+    thumb.addEventListener('dragover', handleDragOver);
+    thumb.addEventListener('dragleave', handleDragLeave);
+    thumb.addEventListener('drop', handleDrop);
+
+    // Button handlers
+    actions.querySelector('.rotate-left').addEventListener('click', () => rotatePage(index, -90));
+    actions.querySelector('.rotate-right').addEventListener('click', () => rotatePage(index, 90));
+    actions.querySelector('.delete-page').addEventListener('click', () => deletePage(index));
+
+    return thumb;
+}
+
+function rotatePage(index, degrees) {
+    const pageData = pageEditorState.pages[index];
+    if (!pageData) return;
+
+    pageData.rotation = (pageData.rotation + degrees + 360) % 360;
+
+    // Re-render the thumbnail
+    reRenderThumbnail(index);
+}
+
+async function reRenderThumbnail(index) {
+    const pageData = pageEditorState.pages[index];
+    if (!pageData || !pageData.canvas) return;
+
+    const pdf = pageEditorState.pdf;
+    if (!pdf) return;
+
+    const page = await pdf.getPage(pageData.pageNum);
+    const scale = 0.5;
+    const viewport = page.getViewport({ scale });
+
+    const canvas = pageData.canvas;
+    const ctx = canvas.getContext('2d');
+
+    // Clear and apply rotation
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((pageData.rotation * Math.PI) / 180);
+    ctx.translate(-canvas.width / 2, -canvas.height / 2);
+
+    // Re-render
+    const newViewport = page.getViewport({ scale });
+    await page.render({ canvasContext: ctx, viewport: newViewport }).promise;
+    ctx.restore();
+}
+
+function deletePage(index) {
+    const pageData = pageEditorState.pages[index];
+    if (!pageData) return;
+
+    pageData.deleted = !pageData.deleted;
+
+    // Update thumbnail appearance
+    const thumb = document.querySelector(`.page-thumb[data-index="${index}"]`);
+    if (thumb) {
+        if (pageData.deleted) {
+            thumb.classList.add('deleted');
+        } else {
+            thumb.classList.remove('deleted');
+        }
+    }
+
+    updatePageEditorCount();
+}
+
+function updatePageEditorCount() {
+    const activeCount = pageEditorState.pages.filter(p => !p.deleted).length;
+    const totalCount = pageEditorState.pages.length;
+    const grid = document.getElementById('page-editor-grid');
+
+    // Find or create count display
+    let countEl = grid.parentElement.querySelector('.page-editor-count');
+    if (!countEl) {
+        countEl = document.createElement('div');
+        countEl.className = 'page-editor-count';
+        countEl.style.cssText = 'color: white; text-align: center; margin-top: 0.5rem; font-size: 0.875rem;';
+        grid.parentElement.insertBefore(countEl, grid.nextSibling);
+    }
+    countEl.textContent = `${getI18n('pageCount').split(' ')[0]} ${activeCount} / ${totalCount}`;
+}
+
+// Drag and drop for reordering
+function handleDragStart(e) {
+    const thumb = e.target.closest('.page-thumb');
+    if (!thumb) return;
+    const index = parseInt(thumb.dataset.index);
+    pageEditorState.currentDragIndex = index;
+    thumb.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+}
+
+function handleDragEnd(e) {
+    const thumb = e.target.closest('.page-thumb');
+    if (thumb) thumb.classList.remove('dragging');
+    document.querySelectorAll('.page-thumb').forEach(t => {
+        t.classList.remove('drag-over');
+    });
+    pageEditorState.currentDragIndex = null;
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const thumb = e.target.closest('.page-thumb');
+    if (thumb && parseInt(thumb.dataset.index) !== pageEditorState.currentDragIndex) {
+        thumb.classList.add('drag-over');
+    }
+}
+
+function handleDragLeave(e) {
+    const thumb = e.target.closest('.page-thumb');
+    if (thumb) {
+        thumb.classList.remove('drag-over');
+    }
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    const thumb = e.target.closest('.page-thumb');
+    if (!thumb) return;
+
+    const dropIndex = parseInt(thumb.dataset.index);
+    const dragIndex = pageEditorState.currentDragIndex;
+
+    if (dragIndex !== null && dragIndex !== dropIndex) {
+        // Reorder pages array
+        const [movedPage] = pageEditorState.pages.splice(dragIndex, 1);
+        pageEditorState.pages.splice(dropIndex, 0, movedPage);
+
+        // Re-render the grid
+        renderPageEditorGrid();
+    }
+
+    document.querySelectorAll('.page-thumb').forEach(t => t.classList.remove('drag-over'));
+}
+
+function renderPageEditorGrid() {
+    const grid = document.getElementById('page-editor-grid');
+    if (!grid) return;
+
+    grid.innerHTML = '';
+
+    pageEditorState.pages.forEach(async (pageData, index) => {
+        const pdf = pageEditorState.pdf;
+        if (!pdf) return;
+
+        const page = await pdf.getPage(pageData.pageNum);
+        const scale = 0.5;
+        const viewport = page.getViewport({ scale });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (pageData.rotation) {
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate((pageData.rotation * Math.PI) / 180);
+            ctx.translate(-canvas.width / 2, -canvas.height / 2);
+        }
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        pageData.canvas = canvas;
+
+        const thumb = document.createElement('div');
+        thumb.className = 'page-thumb' + (pageData.deleted ? ' deleted' : '');
+        thumb.dataset.index = index;
+        thumb.draggable = true;
+
+        thumb.appendChild(canvas);
+
+        const info = document.createElement('div');
+        info.className = 'page-thumb-info';
+        info.innerHTML = `<span class="page-thumb-number">${getI18n('pageCount').split(' ')[0]} ${pageData.pageNum}</span>`;
+        thumb.appendChild(info);
+
+        const actions = document.createElement('div');
+        actions.className = 'page-thumb-actions';
+        actions.innerHTML = `
+            <button class="rotate-left" title="${getI18n('rotateLeft')}" data-index="${index}">↺</button>
+            <button class="rotate-right" title="${getI18n('rotateRight')}" data-index="${index}">↻</button>
+            <button class="delete-page" title="${getI18n('deletePage')}" data-index="${index}">×</button>
+        `;
+        thumb.appendChild(actions);
+
+        thumb.addEventListener('dragstart', handleDragStart);
+        thumb.addEventListener('dragend', handleDragEnd);
+        thumb.addEventListener('dragover', handleDragOver);
+        thumb.addEventListener('dragleave', handleDragLeave);
+        thumb.addEventListener('drop', handleDrop);
+
+        actions.querySelector('.rotate-left').addEventListener('click', () => rotatePage(index, -90));
+        actions.querySelector('.rotate-right').addEventListener('click', () => rotatePage(index, 90));
+        actions.querySelector('.delete-page').addEventListener('click', () => deletePage(index));
+
+        grid.appendChild(thumb);
+    });
+
+    updatePageEditorCount();
+}
+
+async function saveEditedPDF() {
+    const pdf = pageEditorState.pdf;
+    if (!pdf) return;
+
+    const btn = document.getElementById('btn-save-edited-pdf');
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = getI18n('processing');
+    }
+
+    try {
+        const { jsPDF } = window.jspdf;
+        const pdfDoc = new jsPDF();
+        // Remove default blank page
+        pdfDoc.deletePage(1);
+
+        for (let i = 0; i < pageEditorState.pages.length; i++) {
+            const pageData = pageEditorState.pages[i];
+            if (pageData.deleted) continue;
+
+            const page = await pdf.getPage(pageData.pageNum);
+            const viewport = page.getViewport({ scale: 2 });
+
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Apply rotation
+            if (pageData.rotation) {
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate((pageData.rotation * Math.PI) / 180);
+                ctx.translate(-canvas.width / 2, -canvas.height / 2);
+            }
+
+            await page.render({ canvasContext: ctx, viewport }).promise;
+
+            const pageWidth = page.getViewport({ scale: 1 }).width;
+            const pageHeight = page.getViewport({ scale: 1 }).height;
+            let pageWidthMm = pageWidth * 0.352778;
+            let pageHeightMm = pageHeight * 0.352778;
+            if (pageWidthMm < 20) pageWidthMm = 210;
+            if (pageHeightMm < 20) pageHeightMm = 297;
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+            pdfDoc.addPage([pageWidthMm, pageHeightMm]);
+            pdfDoc.addImage(imgData, 'JPEG', 0, 0, pageWidthMm, pageHeightMm);
+
+            canvas.width = 0;
+            canvas.height = 0;
+            canvas.remove();
+        }
+
+        const pdfBlob = pdfDoc.output('blob');
+        closePageEditor();
+        showEditDownloadButton(pdfBlob);
+
+    } catch (err) {
+        console.error('Error saving edited PDF:', err);
+        alert('Save failed: ' + err.message);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = getI18n('saveEditedPDF');
+        }
+    }
+}
+
+function showEditDownloadButton(pdfBlob) {
+    // Clean up any existing download button
+    const existing = document.getElementById('btn-edit-download');
+    if (existing) existing.remove();
+
+    // Store edited PDF blob
+    editedPdfBlob = pdfBlob;
+    const originalName = pageEditorState.file?.name || 'edited.pdf';
+    const editedName = originalName.replace('.pdf', '_edited.pdf');
+
+    const btn = document.getElementById('btn-page-edit');
+    if (!btn) return;
+
+    // Create a new file object with edited content and update splitFiles
+    const editedFile = new File([pdfBlob], editedName, { type: 'application/pdf' });
+    if (splitFiles.length === 1 && splitFiles[0].name === originalName) {
+        splitFiles[0] = editedFile;
+        renderSplitFileList();
+    }
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.id = 'btn-edit-download';
+    downloadBtn.className = 'btn-primary';
+    downloadBtn.style.marginLeft = '0.5rem';
+    downloadBtn.style.background = '#10b981';
+    downloadBtn.textContent = `${getI18n('editPDFReady')} (${editedName})`;
+    downloadBtn.onclick = () => {
+        downloadBlob(pdfBlob, editedName);
+        downloadBtn.remove();
+        editedPdfBlob = null;
+    };
+
+    btn.parentNode.insertBefore(downloadBtn, btn.nextSibling);
+    btn.style.display = 'none';
+}
+
+function closePageEditor() {
+    const modal = document.getElementById('page-editor-modal');
+    if (modal) {
+        modal.classList.remove('active');
+    }
+}
+
+// Event listeners for page editor
+document.getElementById('btn-page-edit')?.addEventListener('click', openPageEditor);
+document.getElementById('btn-close-editor')?.addEventListener('click', closePageEditor);
+document.getElementById('btn-cancel-editor')?.addEventListener('click', closePageEditor);
+document.getElementById('btn-save-edited-pdf')?.addEventListener('click', saveEditedPDF);
+
+// Helper function for drop zones
+const dropZoneInputs = {};
+
+function setupDropZone(id, handler) {
+    const zone = document.getElementById(id);
+    if (!zone) return;
+
+    // Create separate file input for this drop zone
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.pdf,application/pdf';
+    fileInput.multiple = true;
+    fileInput.style.display = 'none';
+    document.body.appendChild(fileInput);
+
+    // Store reference for cleanup if needed
+    dropZoneInputs[id] = fileInput;
+
+    zone.addEventListener('click', () => fileInput.click());
+
+    fileInput.onchange = e => {
+        if (fileInput.files.length > 0) {
+            handler(fileInput.files);
+            fileInput.value = '';
+        }
+    };
+
+    zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.classList.add('dragover');
+    });
+
+    zone.addEventListener('dragleave', () => {
+        zone.classList.remove('dragover');
+    });
+
+    zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        handler(e.dataTransfer.files);
+    });
+}
+
+// Drop zone setup for all tabs
+setupDropZone('dropzone-toImage', handleFiles);
+setupDropZone('dropzone-merge', handleMergeFiles);
+setupDropZone('dropzone-split', handleSplitFiles);
+setupDropZone('dropzone-compress', handleCompressFiles);
+
+// Split file handling
+let splitFiles = [];
+let editedPdfBlob = null; // Stores edited PDF blob when user saves edits
+
+function handleSplitFiles(files) {
+    // Clean up previous download buttons
+    const existing = document.getElementById('btn-split-download');
+    if (existing) existing.remove();
+    const btn = document.getElementById('btn-split');
+    if (btn) btn.style.display = '';
+
+    const pdfOnly = Array.from(files).filter(f => {
+        if (f.size > MAX_FILE_SIZE) {
+            alert(getI18n('fileTooLarge'));
+            return false;
+        }
+        return f.type === 'application/pdf' || f.name.endsWith('.pdf');
+    });
+    pdfOnly.forEach(f => {
+        if (!splitFiles.some(p => p.name === f.name)) {
+            splitFiles.push(f);
+        }
+    });
+    renderSplitFileList();
+}
+
+function renderSplitFileList() {
+    const listEl = document.getElementById('fileList-split');
+    const pageEditBtn = document.getElementById('btn-page-edit');
+    if (!listEl) return;
+    if (splitFiles.length === 0) {
+        listEl.innerHTML = '';
+        if (pageEditBtn) pageEditBtn.style.display = 'none';
+        return;
+    }
+    listEl.innerHTML = `
+        <div class="file-list-header">
+            <button class="btn-clear" onclick="clearSplitFiles()">${getI18n('clearAll')}</button>
+        </div>
+        ${splitFiles.map((f, i) => `
+        <div class="file-item">
+            <span>${i + 1}.</span>
+            <span class="file-item-name">${escapeHtml(f.name)}</span>
+            <span>${(f.size / 1024).toFixed(1)} KB</span>
+            <button class="file-item-remove" onclick="removeSplitFile(${i})">&times;</button>
+        </div>
+        `).join('')}
+    `;
+    // Show page edit button only when exactly 1 file
+    if (pageEditBtn) {
+        pageEditBtn.style.display = splitFiles.length === 1 ? '' : 'none';
+    }
+}
+
+function clearSplitFiles() {
+    splitFiles = [];
+    editedPdfBlob = null;
+    renderSplitFileList();
+}
+
+function removeSplitFile(index) {
+    splitFiles.splice(index, 1);
+    renderSplitFileList();
+}
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        // Do NOT clear file lists - preserve state across tabs
+        // Clean up download buttons
+        const mergeDownloadBtn = document.getElementById('btn-merge-download');
+        if (mergeDownloadBtn) mergeDownloadBtn.remove();
+        document.querySelectorAll('.split-download-btn').forEach(b => b.remove());
+        const compressDownloadBtn = document.getElementById('btn-compress-download');
+        if (compressDownloadBtn) compressDownloadBtn.remove();
+        const editDownloadBtn = document.getElementById('btn-edit-download');
+        if (editDownloadBtn) editDownloadBtn.remove();
+
+        // Clean up rename panel
+        const renamePanel = document.getElementById('rename-panel');
+        if (renamePanel) renamePanel.style.display = 'none';
+
+        // Clean up page editor modal
+        const pageEditorModal = document.getElementById('page-editor-modal');
+        if (pageEditorModal) pageEditorModal.classList.remove('active');
+
+        // Reset button visibility
+        const mergeBtn = document.getElementById('btn-merge');
+        const renameBtn = document.getElementById('btn-rename');
+        const splitBtn = document.getElementById('btn-split');
+        const compressBtn = document.getElementById('btn-compress');
+        if (mergeBtn) mergeBtn.style.display = '';
+        if (renameBtn) renameBtn.style.display = '';
+        if (splitBtn) splitBtn.style.display = '';
+        if (compressBtn) compressBtn.style.display = '';
+
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+});
+</script>
+</html>
