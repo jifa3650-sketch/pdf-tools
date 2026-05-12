@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PDF Tools - 免费在线PDF转换、合并、压缩工具</title>
-    <meta name="description" content="快速实现PDF转图片、合并、拆分、压缩。支持WebP输出、批量操作。完全免费，无限制使用。">
-    <meta name="keywords" content="PDF转换, PDF合并, PDF压缩, PDF转图片, 批量重命名, 在线PDF工具">
-    <link rel="canonical" href="https://pdf-tools-ten.vercel.app/">
-    <meta property="og:title" content="PDF Tools - 免费在线PDF转换、合并、压缩工具">
-    <meta property="og:description" content="快速实现PDF转图片、合并、拆分、压缩。支持WebP输出、批量操作。完全免费，无限制使用。">
+    <title>PDF Tools - Free Online PDF Converter, Merge, Compress</title>
+    <meta name="description" content="Convert PDF to images, merge, split and compress PDF files. Supports WebP output, batch operations. 100% free, no limits.">
+    <meta name="keywords" content="PDF converter, PDF merge, PDF compress, PDF to image, batch rename, online PDF tools">
+    <link rel="canonical" href="https://pdf-tools-aakwb6dbe-andy-zhang-s-projects1.vercel.app/">
+    <meta property="og:title" content="PDF Tools - Free Online PDF Converter, Merge, Compress">
+    <meta property="og:description" content="Convert PDF to images, merge, split and compress PDF files. Supports WebP output, batch operations. 100% free, no limits.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://pdf-tools-ten.vercel.app/">
+    <meta property="og:url" content="https://pdf-tools-aakwb6dbe-andy-zhang-s-projects1.vercel.app/">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="PDF Tools - 免费在线PDF转换、合并、压缩工具">
-    <meta name="twitter:description" content="快速实现PDF转图片、合并、拆分、压缩。支持WebP输出、批量操作。完全免费，无限制使用。">
+    <meta name="twitter:title" content="PDF Tools - Free Online PDF Converter, Merge, Compress">
+    <meta name="twitter:description" content="Convert PDF to images, merge, split and compress PDF files. Supports WebP output, batch operations. 100% free, no limits.">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -657,17 +657,19 @@ select { min-width: 120px; }
                 <option value="en">English</option>
                 <option value="ja">日本語</option>
                 <option value="ko">한국어</option>
+                <option value="es">Español</option>
             </select>
+            </div>
             <div class="title-area">
                 <h1 data-i18n="title">PDF Tools</h1>
-                <span class="slogan" data-i18n="slogan">Free, secure, no upload</span>
+                <span class="slogan" data-i18n="slogan">100% Private, never uploaded</span>
             </div>
         </header>
         <nav class="tab-nav">
-            <button class="tab-btn active" data-tab="toImage" data-i18n="tabToImage">PDF转图片</button>
-            <button class="tab-btn" data-tab="merge" data-i18n="tabMerge">PDF合并</button>
-            <button class="tab-btn" data-tab="split" data-i18n="tabSplit">PDF拆分</button>
-            <button class="tab-btn" data-tab="compress" data-i18n="tabCompress">PDF压缩</button>
+            <button class="tab-btn active" data-tab="toImage" data-i18n="tabToImage">PDF to Image</button>
+            <button class="tab-btn" data-tab="merge" data-i18n="tabMerge">Merge PDF</button>
+            <button class="tab-btn" data-tab="split" data-i18n="tabSplit">Split PDF</button>
+            <button class="tab-btn" data-tab="compress" data-i18n="tabCompress">Compress PDF</button>
         </nav>
         <main>
             <div id="tab-toImage" class="tab-content active">
@@ -1187,7 +1189,83 @@ const I18N = {
         qualityStandard: '표준',
         qualityHigh: '고품질',
         compressionEstimate: '예상 감소량',
-            }
+            },
+    'es': {
+        title: 'Herramientas PDF',
+        slogan: '🔒 100% privado, nunca se sube',
+        tabToImage: 'PDF a imagen',
+        tabMerge: 'Combinar PDF',
+        tabSplit: 'Dividir PDF',
+        tabCompress: 'Comprimir PDF',
+        dropzoneText: 'Arrastra y suelta archivos PDF aquí o haz clic para subir (máx. 100MB)',
+        dropzoneHint: 'Soporta archivos PDF',
+        dropzoneMergeText: 'Arrastra y suelta archivos PDF aquí o haz clic para subir (para combinar, máx. 100MB)',
+        dropzoneMergeHint: 'Combina varios PDFs en uno',
+        dropzoneSplitText: 'Arrastra y suelta archivos PDF aquí o haz clic para subir (para dividir, máx. 100MB)',
+        dropzoneSplitHint: 'Divide PDF en páginas individuales',
+        outputFormat: 'Formato de salida',
+        quality: 'Calidad',
+        downloadAll: 'Descargar todo',
+        processing: 'Procesando...',
+        noFiles: 'Por favor añade archivos PDF primero',
+        processingFile: 'Procesando: ',
+        processingPage: 'Página',
+        downloadOption: 'Descargar',
+        downloadZip: 'Descargar como ZIP',
+        downloadSeparate: 'Descargar por separado',
+        mergeDownloadReady: 'Combinación completa, haz clic para descargar',
+        splitDownloadReady: 'División completa, haz clic para descargar',
+        mergeTitle: 'Combinar PDF',
+        splitTitle: 'Dividir PDF',
+        addFiles: 'Añadir archivos',
+        clearAll: 'Borrar todo',
+        merge: 'Combinar',
+        split: 'Dividir',
+        pageRange: 'Rango de páginas',
+        download: 'Descargar',
+        mergeNeedTwo: 'Por favor añade al menos 2 archivos PDF para combinar',
+        splitNeedOne: 'Por favor añade exactamente 1 archivo PDF para dividir',
+        fileTooLarge: 'El archivo es demasiado grande. El tamaño máximo es 100MB.',
+        tabCompress: 'Comprimir PDF',
+        dropzoneCompressHint: 'Comprimir PDF para reducir el tamaño (soporta selección múltiple)',
+        dropzoneCompressText: 'Arrastra y suelta archivos PDF aquí o haz clic para subir (máx. 100MB)',
+        compressionLevel: 'Nivel de compresión',
+        compressionLow: 'Baja calidad (máxima compresión)',
+        compressionMedium: 'Calidad media (recomendado)',
+        compressionHigh: 'Alta calidad (cercano al original)',
+        originalSize: 'Tamaño original',
+        compressedSize: 'Tamaño comprimido',
+        compressionRatio: 'Reducción',
+        compressPDF: 'Comprimir PDF',
+        compressNeedOne: 'Por favor añade exactamente 1 archivo PDF para comprimir',
+        compressDownloadReady: 'Compresión completa, haz clic para descargar',
+        compressing: 'Comprimiendo...',
+        downloadPDF: 'Descargar PDF',
+        renameDownload: 'Descargar con nombre',
+        renameTemplate: 'Nombre del archivo de salida',
+        renameTemplateHelp: 'Sin extensión, ej. midocumento',
+        renamePreview: 'Vista previa',
+        renameNoFiles: 'Por favor añade archivos PDF primero',
+        outputFile: 'Archivo de salida',
+        filesMerged: 'archivos combinados',
+        pageEdit: 'Editar páginas',
+        pageEditorTitle: 'Editor de páginas',
+        pageEditorLoading: 'Cargando páginas...',
+        pageEditorEmpty: 'Sin páginas',
+        saveEditedPDF: 'Guardar',
+        confirm: 'Confirmar',
+        cancel: 'Cancelar',
+        rotateLeft: 'Rotar izquierda',
+        rotateRight: 'Rotar derecha',
+        deletePage: 'Eliminar',
+        pageCount: 'páginas',
+        noPDFToEdit: 'Por favor añade 1 archivo PDF para editar páginas',
+        editPDFReady: 'Edición completa, haz clic para descargar',
+        resolution: 'Resolución',
+        qualityStandard: 'Estándar',
+        qualityHigh: 'Alta calidad',
+        compressionEstimate: 'Reducción estimada',
+    }
 };
 
 let currentLang = 'en';
@@ -1248,6 +1326,8 @@ function updateUI() {
         targetLang = 'ja';
     } else if (browserLang.startsWith('ko')) {
         targetLang = 'ko';
+    } else if (browserLang.startsWith('es')) {
+        targetLang = 'es';
     }
 
     setLanguage(targetLang);
